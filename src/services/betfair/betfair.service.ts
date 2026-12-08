@@ -174,14 +174,18 @@ export class BetfairService {
       );
   }
 
-  markets(req: Request, events: string[] = []): Observable<MarketDTO[]> {
+  /** `types` (only CORRECT_SCORE is accepted) asks for those market types instead of the usual ones. */
+  markets(req: Request, events: string[] = [], types: string[] = []): Observable<MarketDTO[]> {
+    const only = types.filter((t) => t === 'CORRECT_SCORE');
     const request = [
       {
         jsonrpc: '2.0',
         method: 'SportsAPING/v1.0/listMarketCatalogue',
         params: {
           filter: {
-            marketTypeCodes: [
+            marketTypeCodes: only.length
+              ? only
+              : [
               'FIRST_HALF_GOALS_05', // common & soccer
               'FIRST_HALF_GOALS_15',
               'FIRST_HALF_GOALS_25',
