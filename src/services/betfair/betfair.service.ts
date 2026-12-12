@@ -539,7 +539,7 @@ export class BetfairService {
      *    "from":"2018-04-30T23:00:00Z",
      *    "to":"2018-05-31T23:00:00Z"
      *  },
-     *  "groupBy":"MARKET"
+     *  "groupBy":"BET"
      * }
      *
      */
@@ -564,7 +564,8 @@ export class BetfairService {
             from,
             to,
           },
-          groupBy: 'MARKET',
+          // One record per bet (betId, side, matched price and size), not one per market: a market with several bets came back netted.
+          groupBy: 'BET',
         },
         id: 1,
       },
