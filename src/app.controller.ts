@@ -194,6 +194,7 @@ export class AppController {
     @Req() request,
     @Query('ids') ids: string | string[],
     @Query('marketIds') marketIds: string | string[],
+    @Query('types') types?: string | string[],
   ) {
     let markets: any;
 
@@ -203,7 +204,7 @@ export class AppController {
         queryIds(marketIds),
       ); // for Event Hub
     } else {
-      markets = await this.bFairService.markets(request, queryIds(ids));
+      markets = await this.bFairService.markets(request, queryIds(ids), types ? queryIds(types) : []);
     }
 
     return markets;
