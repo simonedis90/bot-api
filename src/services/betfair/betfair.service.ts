@@ -533,7 +533,8 @@ export class BetfairService {
       .toPromise();
   }
 
-  async listClearedOrders(req: Request): Promise<any> {
+  /** `groupBy`: BET = one record per bet (default), MARKET = bets of a market netted into one record. */
+  async listClearedOrders(req: Request, groupBy: 'BET' | 'MARKET' = 'BET'): Promise<any> {
     /**
      * listClearedOrders API call,
      *
@@ -568,8 +569,7 @@ export class BetfairService {
             from,
             to,
           },
-          // One record per bet (betId, side, matched price and size), not one per market: a market with several bets came back netted.
-          groupBy: 'BET',
+          groupBy,
         },
         id: 1,
       },

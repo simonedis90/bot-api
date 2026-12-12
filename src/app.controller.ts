@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   ForbiddenException,
@@ -374,8 +375,11 @@ export class AppController {
   }
 
   @Get('/get-placed-bets')
-  async listPlacedBets(@Req() request) {
-    return await this.bFairService.listClearedOrders(request);
+  async listPlacedBets(@Req() request, @Query('groupBy') groupBy?: string) {
+    const by = (groupBy ?? 'BET').toUpperCase();
+    if (by !== 'BET' && by !== 'MARKET')
+      throw new BadRequestException('groupBy must be BET or MARKET');
+    return await this.bFairService.listClearedOrders(request, by);
   }
 
   @Get('/alive')
