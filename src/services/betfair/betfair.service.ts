@@ -12,6 +12,7 @@ import {
   chunkArrayInGroups,
   EventTypeResponse,
   LoginResponse,
+  ClearedOrdersGroupBy,
 } from '../../models/betfair';
 import { ConfigService } from '../config/config.service';
 import { HttpCustomService } from '../http-custom/http-custom.service';
@@ -534,7 +535,7 @@ export class BetfairService {
   }
 
   /** `groupBy`: BET = one record per bet (default), MARKET = bets of a market netted into one record. */
-  async listClearedOrders(req: Request, groupBy: 'BET' | 'MARKET' = 'BET'): Promise<any> {
+  async listClearedOrders(req: Request, groupBy: ClearedOrdersGroupBy = ClearedOrdersGroupBy.BET): Promise<any> {
     /**
      * listClearedOrders API call,
      *
