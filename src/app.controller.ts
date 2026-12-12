@@ -17,7 +17,7 @@ import {
   ApiResponse,
 } from '@nestjs/swagger';
 import { AppService } from './app.service';
-import { LoginResponse } from './models/betfair';
+import { ClearedOrdersGroupBy, LoginResponse } from './models/betfair';
 import { EventsResponseDTO, LoginResponseDTO } from './models/response.dto';
 import { BetfairService } from './services/betfair/betfair.service';
 import { EventsService } from './services/events/events.service';
@@ -376,9 +376,11 @@ export class AppController {
 
   @Get('/get-placed-bets')
   async listPlacedBets(@Req() request, @Query('groupBy') groupBy?: string) {
-    const by = (groupBy ?? 'BET').toUpperCase();
-    if (by !== 'BET' && by !== 'MARKET')
-      throw new BadRequestException('groupBy must be BET or MARKET');
+    const by = (groupBy ?? ClearedOrdersGroupBy.BET).toUpperCase() as ClearedOrdersGroupBy;
+    if (!Object.values(ClearedOrdersGroupBy).includes(by))
+      throw new BadRequestException(
+        `groupBy must be one of ${Object.values(ClearedOrdersGroupBy).join(', ')}`,
+      );
     return await this.bFairService.listClearedOrders(request, by);
   }
 

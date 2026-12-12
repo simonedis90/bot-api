@@ -96,3 +96,9 @@ export interface IBetFairLiveResult {
   status: string;
   inPlayMatchStatus: string;
 }
+
+/** How `listClearedOrders` rolls the settled orders up (Betfair `GroupBy`; only the levels used here). */
+export enum ClearedOrdersGroupBy {
+  BET = 'BET', // one record per bet: betId, side, matched price and size
+  MARKET = 'MARKET', // the bets of a market netted into one record
+}
