@@ -534,8 +534,13 @@ export class BetfairService {
       .toPromise();
   }
 
-  /** `groupBy`: BET = one record per bet (default), MARKET = bets of a market netted into one record. */
-  async listClearedOrders(req: Request, groupBy: ClearedOrdersGroupBy = ClearedOrdersGroupBy.BET): Promise<any> {
+  /** `groupBy`: BET = one record per bet (default), MARKET = bets of a market netted into one record. `fromDate`/`toDate`: settled-date range. */
+  async listClearedOrders(
+    req: Request,
+    groupBy: ClearedOrdersGroupBy = ClearedOrdersGroupBy.BET,
+    fromDate?: Date,
+    toDate?: Date,
+  ): Promise<any> {
     /**
      * listClearedOrders API call,
      *
@@ -550,15 +555,16 @@ export class BetfairService {
      *
      */
 
+    // Default: from one day ago to today at 23:59. `from` and `to` of the query replace them.
     const date = new Date();
 
-    const from = date.setDate(date.getDate() - 1);
-    // from.setHours(0);
-    // from.setMinutes(0);
+    const from = fromDate ?? new Date(date.setDate(date.getDate() - 1));
 
-    const to = new Date();
-    to.setHours(23);
-    to.setMinutes(59);
+    const to = toDate ?? new Date();
+    if (!toDate) {
+      to.setHours(23);
+      to.setMinutes(59);
+    }
 
     const request = [
       {
