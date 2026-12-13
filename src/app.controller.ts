@@ -374,18 +374,47 @@ export class AppController {
     return await this.bFairService.listMarketBook(request, null);
   }
 
+  @ApiQuery({ name: 'groupBy', required: false })
+  @ApiQuery({
+    name: 'from',
+    required: false,
+    description: 'Settled from this date (ISO 8601). Default: one day ago.',
+  })
+  @ApiQuery({
+    name: 'to',
+    required: false,
+    description: 'Settled up to this date (ISO 8601). Default: today at 23:59.',
+  })
   @Get('/get-placed-bets')
-  async listPlacedBets(@Req() request, @Query('groupBy') groupBy?: string) {
+  async listPlacedBets(
+    @Req() request,
+    @Query('groupBy') groupBy?: string,
+    @Query('from') from?: string,
+    @Query('to') to?: string,
+  ) {
     const by = (groupBy ?? ClearedOrdersGroupBy.BET).toUpperCase() as ClearedOrdersGroupBy;
     if (!Object.values(ClearedOrdersGroupBy).includes(by))
       throw new BadRequestException(
         `groupBy must be one of ${Object.values(ClearedOrdersGroupBy).join(', ')}`,
       );
-    return await this.bFairService.listClearedOrders(request, by);
+    const fromDate = parseDate('from', from);
+    const toDate = parseDate('to', to);
+    if (fromDate && toDate && fromDate >= toDate)
+      throw new BadRequestException('from must be before to');
+    return await this.bFairService.listClearedOrders(request, by, fromDate, toDate);
   }
 
   @Get('/alive')
   async alive(@Req() request) {
     return await this.bFairService.keepAlive(request);
   }
+}
+
+/** An optional ISO date from the query string; anything that is not a date is a 400. */
+function parseDate(name: string, value?: string): Date | undefined {
+  if (value === undefined || value === '') return undefined;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime()))
+    throw new BadRequestException(`${name} must be a valid date (ISO 8601)`);
+  return date;
 }
